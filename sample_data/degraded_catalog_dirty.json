@@ -198,12 +198,13 @@
     {"event_id": "DEVT-FUTURE-LEAK-2", "collector_id": "COL-BJ-0404", "lot_id": "DH-FUTURE-2", "school": "金石器物", "gallery": "未来穿越画廊", "event_type": "bid", "amount_cny": 8800000.0, "event_ts": 1775099999, "won": 1}
   ],
   "calibration_samples": [
-    {"raw_score": 0.10, "outcome": 0, "weight": 1.0},
-    {"raw_score": 0.25, "outcome": 0, "weight": 1.0},
-    {"raw_score": 0.40, "outcome": 0, "weight": 1.0},
-    {"raw_score": 0.55, "outcome": 1, "weight": 1.0},
-    {"raw_score": 0.68, "outcome": 0, "weight": 1.0},
-    {"raw_score": 0.80, "outcome": 1, "weight": 1.0},
-    {"raw_score": 0.92, "outcome": 1, "weight": 1.0}
+    {"raw_score": 0.10, "outcome": 0, "weight": 1.0, "sample_ts": 1774000000},
+    {"raw_score": 0.25, "outcome": 0, "weight": 1.0, "sample_ts": 1774200000},
+    {"raw_score": 0.40, "outcome": 0, "weight": 1.0, "sample_ts": 1774400000},
+    {"raw_score": 0.55, "outcome": 1, "weight": 1.0, "sample_ts": 1774600000},
+    {"raw_score": 0.68, "outcome": 0, "weight": 1.0, "sample_ts": 1774800000},
+    {"raw_score": 0.80, "outcome": 1, "weight": 1.0, "sample_ts": 1775000000},
+    {"raw_score": 0.92, "outcome": 1, "weight": 1.0, "sample_ts": 1775020000},
+    {"raw_score": 0.02, "outcome": 1, "weight": 1.0, "sample_ts": 1775040000}
   ]
 }

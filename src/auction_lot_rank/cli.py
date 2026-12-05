@@ -85,7 +85,28 @@ def execute_ranking_pipeline(
             "ece_after": round(calibration_result.ece_after, 6),
             "accepted_count": len(calibration_result.accepted_candidates),
             "ood_rejected_lots": [c.to_dict() for c in calibration_result.ood_rejected_candidates],
+            "pit": dict(calibration_result.pit_summary),
+            "school_curve_count": len(calibration_result.curve_evidence),
+            "school_curve_fitted": [
+                ev.school for ev in calibration_result.curve_evidence
+                if ev.status == "SCHOOL_CURVE_FITTED"
+            ],
+            "school_curve_fallback": [
+                {
+                    "school": ev.school,
+                    "status": ev.status,
+                    "basis": ev.basis,
+                    "fallback_reason": ev.fallback_reason,
+                    "sample_count": ev.sample_count,
+                    "min_required_samples": ev.min_required_samples,
+                }
+                for ev in calibration_result.curve_evidence
+                if ev.status != "SCHOOL_CURVE_FITTED"
+            ],
+            "school_curves": [ev.to_dict() for ev in calibration_result.curve_evidence],
+            "valuation_dispersion": dict(calibration_result.dispersion_summary),
         },
+        "calibration_evidence": calibration_result.evidence_payload(),
         "mmr_summary": {
             "distinct_school_count": mmr_batch.distinct_school_count,
             "max_consecutive_same_school": mmr_batch.max_consecutive_same_school,
@@ -152,6 +173,10 @@ def run_demo(db_path: str, policy_path: Path) -> dict[str, Any]:
             "quota_conserved": recomputed_run["proof_receipt"]["quota_conserved"],
             "ece_before": recomputed_run["calibration_summary"]["ece_before"],
             "ece_after": recomputed_run["calibration_summary"]["ece_after"],
+            "school_curve_fitted": recomputed_run["calibration_summary"]["school_curve_fitted"],
+            "school_curve_fallback": recomputed_run["calibration_summary"]["school_curve_fallback"],
+            "calibration_pit": recomputed_run["calibration_summary"]["pit"],
+            "calibration_evidence": recomputed_run["calibration_evidence"],
             "proof_verification": recomputed_run["proof_verification"],
         }
     finally:
@@ -173,6 +198,10 @@ def run_degraded(db_path: str, policy_path: Path) -> dict[str, Any]:
             "evicted_closed_lots": [item["lot_id"] for item in result["urgency_summary"]["evicted_lots"]],
             "window_conflicts": result["urgency_summary"]["window_conflicts"],
             "ood_rejected_lots": [item["lot_id"] for item in result["calibration_summary"]["ood_rejected_lots"]],
+            "school_curve_fitted": result["calibration_summary"]["school_curve_fitted"],
+            "school_curve_fallback": result["calibration_summary"]["school_curve_fallback"],
+            "calibration_pit": result["calibration_summary"]["pit"],
+            "calibration_evidence": result["calibration_evidence"],
             "reserve_filtered_lots": [item["lot_id"] for item in result["guarded_catalog"]["filtered_lots"]],
             "displayed_lot_ids": result["proof_receipt"]["displayed_lot_ids"],
             "quota_conserved": result["proof_receipt"]["quota_conserved"],
@@ -220,6 +249,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_proof = sub.add_parser("proof", help="List or verify persisted catalog proof receipts.")
     p_proof.add_argument("--limit", type=int, default=10, help="Maximum receipts to list.")
     p_proof.add_argument("--verify-latest", action="store_true", help="Verify signature and state of latest receipt.")
+
+    p_calib = sub.add_parser(
+        "calibration-curves",
+        help="Inspect global pooled and per-school PAVA curves, fallback basis and PIT accounting.",
+    )
+    p_calib.add_argument("--batch-tag", default="default", help="Calibration sample batch tag.")
+    p_calib.add_argument("--request-ts", type=int, default=None, help="Point-in-Time cutoff epoch seconds.")
 
     return parser
 
@@ -285,6 +321,15 @@ def main(argv: list[str] | None = None) -> int:
                 return 0 if report.verified_ok else 2
             receipts = [item.to_dict() for item in proof_svc.list_recent_receipts(limit=args.limit)]
             print(json.dumps({"receipt_count": len(receipts), "receipts": receipts}, ensure_ascii=False, indent=2))
+            return 0
+
+        if args.command == "calibration-curves":
+            calib_svc = IsotonicAdjustService(store)
+            report = calib_svc.inspect_calibration_curve(
+                batch_tag=args.batch_tag,
+                request_ts=args.request_ts,
+            )
+            print(json.dumps(report, ensure_ascii=False, indent=2))
             return 0
     finally:
         store.close()

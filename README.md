@@ -11,7 +11,7 @@
   1. `collector_signal`：藏家竞买资质解析与严格 Point-in-Time 历史参拍特征回溯，杜绝未来出价记录穿越。
   2. `closing_urgency`：专场截拍半开时间窗 `[start, end)` 分段加权、同展厅多专场展期重叠冲突检测与精确截拍时刻即时剔除。
   3. `bid_propensity`：首屏展位位置倾向（IPS）去偏出价意愿精排与极端估值分 Softmax / LogSumExp 数值稳定化。
-  4. `isotonic_adjust`：保序回归（PAVA）成交率概率校准（降低 ECE）与虚高估价 / 低置信度 OOD 拍品显式拒推。
+  4. `isotonic_adjust`：保序回归（PAVA）成交率概率校准（降低 ECE）与虚高估价 / 低置信度 OOD 拍品显式拒推；TRAP-56 起按流派分流拟合曲线，样本不足的冷门流派不硬拟合而回退全局池化曲线并登记回退依据，离群 MAD 离散度只取本流派估价基准（别场增删不改结论），校准样本严格 Point-in-Time 截断；分流派曲线、回退依据与拦截结果写入 SHA-256 存证段。
   5. `school_mmr`：异构出价意愿与紧迫度分数 RRF 秩融合（对单路线性缩放完全不变）及书画/瓷器/当代艺术/画廊滑窗 MMR 多样性打散。
   6. `reserve_guard`：保留价护栏过滤、委托专场展位配额最大余额法精确守恒分配与专场/策略变更后陈旧重排缓存自动失效。
   7. `catalog_proof`：策略与专场版本追踪、配额守恒核验与截拍前展示序列 SHA-256 存证单签发与校验。
@@ -49,7 +49,13 @@ PYTHONPATH=src python3 -m auction_lot_rank.cli --db data/auction.sqlite3 update-
 
 # 查询并核验最新存证单
 PYTHONPATH=src python3 -m auction_lot_rank.cli --db data/auction.sqlite3 proof --verify-latest
+
+# 按查询时刻 PIT 口径查验分流派 PAVA 曲线、冷门流派回退依据与未来样本剔除计数
+PYTHONPATH=src python3 -m auction_lot_rank.cli --db data/auction.sqlite3 calibration-curves \
+  --request-ts 1775030400
 ```
+
+`rank` 输出的 `proof_receipt.calibration_evidence` 即随存证单签名的 M4 证据：每个流派的曲线步骤/ECE/样本数/路由状态（`SCHOOL_CURVE_FITTED` 或 `GLOBAL_CURVE_FALLBACK` + `fallback_reason`）、PIT 口径、流派内估价离散度，以及全部 OOD 拦截明细（原因、MAD z、估价倍数、截拍档位）。
 
 ### 4. 启动 HTTP 服务
 

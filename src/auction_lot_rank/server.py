@@ -19,6 +19,7 @@ from auction_lot_rank.cli import (
     execute_ranking_pipeline,
 )
 from auction_lot_rank.core.auction_store import AuctionStore, load_policy_file
+from auction_lot_rank.isotonic_adjust import IsotonicAdjustService
 
 
 ROUTE_SPEC: list[dict[str, str]] = [
@@ -30,6 +31,7 @@ ROUTE_SPEC: list[dict[str, str]] = [
     {"method": "POST", "path": "/api/rank", "summary": "Execute M1..M7 ranking pipeline and issue proof receipt"},
     {"method": "GET", "path": "/api/proofs", "summary": "List recent persisted catalog proof receipts"},
     {"method": "POST", "path": "/api/proof/verify", "summary": "Verify proof receipt signature, quota math, and state currency"},
+    {"method": "GET", "path": "/api/calibration/curves", "summary": "Inspect per-school PAVA curves, fallback basis and PIT accounting"},
 ]
 
 
@@ -124,6 +126,16 @@ def dispatch_request(
             else:
                 report = proof_svc.verify_latest_receipt()
             return HTTPStatus.OK, report.to_dict()
+
+        if verb == "GET" and path == "/api/calibration/curves":
+            calib_svc = IsotonicAdjustService(store)
+            request_ts_raw = query.get("request_ts", [None])[0]
+            batch_tag = query.get("batch_tag", ["default"])[0]
+            report = calib_svc.inspect_calibration_curve(
+                batch_tag=batch_tag,
+                request_ts=int(request_ts_raw) if request_ts_raw not in (None, "") else None,
+            )
+            return HTTPStatus.OK, report
 
         return HTTPStatus.NOT_FOUND, {"error": f"Route not found: {verb} {path}"}
     except KeyError as exc:

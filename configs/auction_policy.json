@@ -20,7 +20,10 @@
     "min_calibrated_confidence": 0.06,
     "ood_mad_threshold": 4.2,
     "ood_estimate_ratio_cap": 6.5,
-    "min_appraisal_confidence": 0.25
+    "min_appraisal_confidence": 0.25,
+    "min_school_samples": 5,
+    "school_mad_floor": 0.18,
+    "min_dispersion_candidates": 4
   },
   "rerank_config": {
     "rrf_k": 12.0,

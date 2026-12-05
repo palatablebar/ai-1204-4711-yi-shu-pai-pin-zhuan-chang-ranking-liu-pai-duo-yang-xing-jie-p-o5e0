@@ -62,6 +62,9 @@ class CatalogProofReceipt:
     cache_status: str
     stale_cache_rejected: bool
     quota_audit: list[QuotaAuditLine] = field(default_factory=list)
+    #: Signed M4 evidence: per-school PAVA curves, fallback basis/reasons, PIT accounting,
+    #: school-scoped dispersion and the full OOD interception list (TRAP-56).
+    calibration_evidence: dict[str, Any] = field(default_factory=dict)
     receipt_signature: str = ""
 
     @classmethod
@@ -90,6 +93,7 @@ class CatalogProofReceipt:
             cache_status=str(raw["cache_status"]),
             stale_cache_rejected=bool(raw["stale_cache_rejected"]),
             quota_audit=[QuotaAuditLine.from_dict(item) for item in raw.get("quota_audit", [])],
+            calibration_evidence=dict(raw.get("calibration_evidence") or {}),
             receipt_signature=str(raw.get("receipt_signature", "")),
         )
 
@@ -117,6 +121,7 @@ class CatalogProofReceipt:
             "cache_status": self.cache_status,
             "stale_cache_rejected": self.stale_cache_rejected,
             "quota_audit": [line.to_dict() for line in self.quota_audit],
+            "calibration_evidence": dict(self.calibration_evidence),
         }
 
     def to_dict(self) -> dict[str, Any]:

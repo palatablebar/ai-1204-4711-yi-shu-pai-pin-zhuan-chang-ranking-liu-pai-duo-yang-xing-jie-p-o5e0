@@ -64,6 +64,8 @@ def build_catalog_proof_receipt(
         and filled_sum == len(displayed_ids)
     )
 
+    calibration_evidence = calibration_result.evidence_payload()
+
     draft = CatalogProofReceipt(
         receipt_id="",
         collector_id=guarded_result.collector_id,
@@ -88,6 +90,7 @@ def build_catalog_proof_receipt(
         cache_status=guarded_result.cache_status,
         stale_cache_rejected=guarded_result.stale_cache_rejected,
         quota_audit=audit_lines,
+        calibration_evidence=calibration_evidence,
         receipt_signature="",
     )
     signature = sign_receipt_payload(draft.core_payload())
@@ -116,6 +119,7 @@ def build_catalog_proof_receipt(
         cache_status=draft.cache_status,
         stale_cache_rejected=draft.stale_cache_rejected,
         quota_audit=draft.quota_audit,
+        calibration_evidence=draft.calibration_evidence,
         receipt_signature=signature,
     )
 

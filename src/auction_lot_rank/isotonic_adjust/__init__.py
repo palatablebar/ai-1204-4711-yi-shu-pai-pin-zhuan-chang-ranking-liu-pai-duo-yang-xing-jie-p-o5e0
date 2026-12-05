@@ -1,11 +1,32 @@
-"""M4 isotonic_adjust public interface."""
+"""M4 isotonic_adjust public interface (school-aware PAVA calibration, TRAP-56)."""
 
 from auction_lot_rank.isotonic_adjust.contracts import (
+    CURVE_BASIS_GLOBAL,
+    CURVE_BASIS_IDENTITY,
+    CURVE_BASIS_SCHOOL,
+    CURVE_STATUS_GLOBAL_FALLBACK,
+    CURVE_STATUS_IDENTITY_FALLBACK,
+    CURVE_STATUS_SCHOOL_FITTED,
+    EVIDENCE_SCHEMA_VERSION,
+    FALLBACK_REASON_INSUFFICIENT_SAMPLES,
+    FALLBACK_REASON_NO_PIT_SAMPLES,
     CalibratedLotCandidate,
     CalibrationBatchResult,
     CalibrationConfig,
     CalibrationObservation,
     PavaStep,
+    SchoolCurveEvidence,
+    school_key,
+)
+from auction_lot_rank.isotonic_adjust.pava_calibrator import (
+    build_school_curve_plan,
+    calibrate_and_filter_batch,
+    compute_school_mad_zscores,
+    compute_school_valuation_dispersion,
+    fit_pava_isotonic,
+    fit_school_curves,
+    pit_filter_observations,
+    predict_pava,
 )
 from auction_lot_rank.isotonic_adjust.service import IsotonicAdjustService
 
@@ -16,4 +37,23 @@ __all__ = [
     "CalibrationObservation",
     "IsotonicAdjustService",
     "PavaStep",
+    "SchoolCurveEvidence",
+    "CURVE_BASIS_GLOBAL",
+    "CURVE_BASIS_IDENTITY",
+    "CURVE_BASIS_SCHOOL",
+    "CURVE_STATUS_GLOBAL_FALLBACK",
+    "CURVE_STATUS_IDENTITY_FALLBACK",
+    "CURVE_STATUS_SCHOOL_FITTED",
+    "EVIDENCE_SCHEMA_VERSION",
+    "FALLBACK_REASON_INSUFFICIENT_SAMPLES",
+    "FALLBACK_REASON_NO_PIT_SAMPLES",
+    "school_key",
+    "build_school_curve_plan",
+    "calibrate_and_filter_batch",
+    "compute_school_valuation_dispersion",
+    "compute_school_mad_zscores",
+    "fit_pava_isotonic",
+    "fit_school_curves",
+    "pit_filter_observations",
+    "predict_pava",
 ]

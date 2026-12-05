@@ -115,7 +115,9 @@ class AuctionStore:
                     raw_score REAL NOT NULL,
                     outcome INTEGER NOT NULL,
                     weight REAL NOT NULL DEFAULT 1.0,
-                    batch_tag TEXT NOT NULL DEFAULT 'default'
+                    batch_tag TEXT NOT NULL DEFAULT 'default',
+                    school TEXT NOT NULL DEFAULT '',
+                    obs_ts INTEGER
                 );
 
                 CREATE TABLE IF NOT EXISTS policy_state (
@@ -149,6 +151,19 @@ class AuctionStore:
                 );
                 """
             )
+            # Lightweight forward migration for pre-TRAP-56 calibration tables.
+            existing_cols = {
+                str(row["name"])
+                for row in self._conn.execute("PRAGMA table_info(calibration_observations)").fetchall()
+            }
+            if "school" not in existing_cols:
+                self._conn.execute(
+                    "ALTER TABLE calibration_observations ADD COLUMN school TEXT NOT NULL DEFAULT ''"
+                )
+            if "obs_ts" not in existing_cols:
+                self._conn.execute(
+                    "ALTER TABLE calibration_observations ADD COLUMN obs_ts INTEGER"
+                )
             self._conn.commit()
 
     def close(self) -> None:
@@ -473,8 +488,8 @@ class AuctionStore:
             self._conn.execute("DELETE FROM calibration_observations WHERE batch_tag = ?", (batch_tag,))
             self._conn.executemany(
                 """
-                INSERT INTO calibration_observations (raw_score, outcome, weight, batch_tag)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO calibration_observations (raw_score, outcome, weight, batch_tag, school, obs_ts)
+                VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 [
                     (
@@ -482,17 +497,30 @@ class AuctionStore:
                         int(item["outcome"]),
                         float(item.get("weight", 1.0)),
                         batch_tag,
+                        str(item.get("school", item.get("genre", "")) or "").strip(),
+                        self._coerce_optional_ts(
+                            item.get(
+                                "obs_ts",
+                                item.get("sample_ts", item.get("calibration_ts", item.get("event_ts"))),
+                            )
+                        ),
                     )
                     for item in samples
                 ],
             )
             self._conn.commit()
 
+    @staticmethod
+    def _coerce_optional_ts(value: Any) -> int | None:
+        if value is None:
+            return None
+        return int(value)
+
     def list_calibration_observations(self, batch_tag: str = "default") -> list[dict[str, Any]]:
         with self._lock:
             rows = self._conn.execute(
                 """
-                SELECT obs_id, raw_score, outcome, weight
+                SELECT obs_id, raw_score, outcome, weight, school, obs_ts
                 FROM calibration_observations
                 WHERE batch_tag = ?
                 ORDER BY raw_score ASC, obs_id ASC
