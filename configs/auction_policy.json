@@ -1,0 +1,39 @@
+{
+  "policy_version": "v2026.04.1",
+  "display_slot_limit": 10,
+  "urgency_bands": [
+    {"name": "final_hammer", "lower_sec": 0, "upper_sec": 300, "weight": 1.85},
+    {"name": "closing_sprint", "lower_sec": 300, "upper_sec": 1800, "weight": 1.45},
+    {"name": "warming_floor", "lower_sec": 1800, "upper_sec": 7200, "weight": 1.15},
+    {"name": "catalog_preview", "lower_sec": 7200, "upper_sec": 864000, "weight": 1.0}
+  ],
+  "ips_config": {
+    "position_decay_eta": 0.65,
+    "min_propensity_clip": 0.12,
+    "temperature": 1.0,
+    "affinity_weight": 0.42,
+    "engagement_weight": 0.33,
+    "valuation_fit_weight": 0.25
+  },
+  "calibration_config": {
+    "ece_bins": 5,
+    "min_calibrated_confidence": 0.06,
+    "ood_mad_threshold": 4.2,
+    "ood_estimate_ratio_cap": 6.5,
+    "min_appraisal_confidence": 0.25
+  },
+  "rerank_config": {
+    "rrf_k": 12.0,
+    "propensity_rrf_weight": 0.58,
+    "urgency_rrf_weight": 0.42,
+    "mmr_lambda": 0.68,
+    "sliding_window_size": 3,
+    "same_school_penalty": 0.72,
+    "same_gallery_penalty": 0.48
+  },
+  "reserve_guard_config": {
+    "max_reserve_to_credit_ratio": 1.25,
+    "cache_ttl_seconds": 900,
+    "enforce_consignor_quotas": true
+  }
+}

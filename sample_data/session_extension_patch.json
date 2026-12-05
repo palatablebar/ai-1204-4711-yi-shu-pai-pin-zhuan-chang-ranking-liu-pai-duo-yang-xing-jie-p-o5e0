@@ -1,0 +1,20 @@
+{
+  "update_reason": "近现代书画夜场因竞价活跃顺延15分钟，同步上调紧迫度权重",
+  "session_updates": [
+    {
+      "session_id": "SES-INK-SPRING",
+      "new_effective_end_ts": 1775034900,
+      "extend_lot_close_seconds": 900,
+      "new_valuation_weight": 0.47,
+      "new_status": "ACTIVE"
+    }
+  ],
+  "policy_patch": {
+    "policy_version": "v2026.04.2",
+    "rerank_config": {
+      "propensity_rrf_weight": 0.50,
+      "urgency_rrf_weight": 0.50,
+      "mmr_lambda": 0.62
+    }
+  }
+}

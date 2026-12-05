@@ -1,0 +1,19 @@
+services:
+  auction-lot-rank:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18211:8000"
+    environment:
+      PYTHONPATH: /app/src
+      AUCTION_DB_PATH: /app/data/auction_rank.sqlite3
+      AUCTION_POLICY_PATH: /app/configs/auction_policy.json
+      AUCTION_HOST: 0.0.0.0
+      AUCTION_PORT: "8000"
+    volumes:
+      - auction_rank_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  auction_rank_data:
